@@ -12,18 +12,11 @@ const filterForTransfers = (res) => {
     if (txnLogEvents.length === 0 || txnLogEvents.length > 20) {
       return false
     }
-    let isTransfer
-
     const logEventsBoolArray = txnLogEvents.map((logEvent) => {
       if (logEvent.decoded) {
-        //exclude decoded==null cases
-        if (logEvent.decoded.name === 'Transfer') {
-          isTransfer = true
-        } else {
-          isTransfer = false
-        }
+        return logEvent.decoded.name === 'Transfer'
       }
-      return isTransfer
+      return false
     })
 
     //If bool arr contains true, returns true -> filter accepts this entry and
@@ -45,16 +38,16 @@ const pruneTransfers = (transfersData, address) => {
 
     const transferLogEvent = transfer.log_events.filter((logEvent) => {
       //Returns true only for those items that are transfer events.
-      let isTransfer
       if (logEvent.decoded) {
-        if (logEvent.decoded.name === 'Transfer') {
-          isTransfer = true
-        } else {
-          isTransfer = false
-        }
+        return logEvent.decoded.name === 'Transfer'
       }
-      return isTransfer
+      return false
     })
+
+    // Skip transactions with no Transfer events to prevent crash
+    if (transferLogEvent.length === 0) {
+      return null
+    }
 
     console.log('Transfer log event', transferLogEvent)
 
@@ -128,7 +121,7 @@ const pruneTransfers = (transfersData, address) => {
     }
   })
 
-  const transfersWithoutNFTs = transfers.filter((transfer) => !transfer.isERC721)
+  const transfersWithoutNFTs = transfers.filter((transfer) => transfer !== null && !transfer.isERC721)
   return transfersWithoutNFTs
 }
 
