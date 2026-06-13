@@ -75,7 +75,7 @@ const columns = (blockexplorerURL) => [
     key: 'from',
     width: '3%',
     render: (text, record) => {
-      if (record.category === ('erc20' || 'ethTransfer')) {
+      if (record.category === 'erc20' || record.category === 'ethTransfer') {
         return (
           <img
             alt=""

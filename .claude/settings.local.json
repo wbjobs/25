@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx --no-install eslint src/utils/columns.js src/utils/api.js src/utils/erc20TransfersHelper.js)",
+      "Bash(echo \"EXIT_CODE=$?\")",
+      "Bash(npm install:*)",
+      "Bash(echo \"EXIT_CODE=$PIPESTATUS[0]\")",
+      "Bash(npm run:*)",
+      "Bash(echo \"LINT_EXIT=$PIPESTATUS[0]\")",
+      "Bash(echo \"BUILD_EXIT=$PIPESTATUS[0]\")",
+      "Bash(npx eslint:*)",
+      "Bash(echo \"EXIT=$?\")"
+    ]
+  }
+}

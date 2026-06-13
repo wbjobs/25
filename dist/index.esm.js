@@ -95,7 +95,10 @@ var getDataFromCovalentAPI = function getDataFromCovalentAPI(URL) {
     method: 'GET',
     headers: headers
   }).then(function (resp) {
-    if (resp.status === 200) return resp.json();else throw new Error('Invalid response');
+    if (resp.status === 200) return resp.json();
+    return resp.text().then(function (body) {
+      throw new Error("Invalid response: ".concat(resp.status, " ").concat(resp.statusText, " - ").concat(body));
+    });
   });
 };
 
@@ -224,8 +227,8 @@ var filterForTransfers = function filterForTransfers(res) {
     if (txnLogEvents.length === 0 || txnLogEvents.length > 20) {
       return false;
     }
-    var isTransfer;
     var logEventsBoolArray = txnLogEvents.map(function (logEvent) {
+      var isTransfer = false;
       if (logEvent.decoded) {
         //exclude decoded==null cases
         if (logEvent.decoded.name === 'Transfer') {
@@ -263,6 +266,9 @@ var pruneTransfers = function pruneTransfers(transfersData, address) {
       }
       return isTransfer;
     });
+    if (transferLogEvent.length === 0) {
+      return null;
+    }
     console.log('Transfer log event', transferLogEvent);
     var from = transferFlow === 'Out' ? address : transfer.from_address;
     var to = transferFlow === 'Out' ? transferLogEvent[0].decoded.params[1].value : address; //Notes on this field: this specifies where the funds are transferred to. Not the contract interacted with.
@@ -330,7 +336,7 @@ var pruneTransfers = function pruneTransfers(transfersData, address) {
     };
   });
   var transfersWithoutNFTs = transfers.filter(function (transfer) {
-    return !transfer.isERC721;
+    return transfer && !transfer.isERC721;
   });
   return transfersWithoutNFTs;
 };
@@ -965,7 +971,7 @@ var columns = function columns(blockexplorerURL) {
     key: 'from',
     width: '3%',
     render: function render(text, record) {
-      if (record.category === ('erc20' )) {
+      if (record.category === 'erc20' || record.category === 'ethTransfer') {
         return /*#__PURE__*/jsx("img", {
           alt: "",
           src: "https://res.cloudinary.com/dl4murstw/image/upload/v1668495917/user_1_vd4ki1.png",
